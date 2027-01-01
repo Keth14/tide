@@ -57,7 +57,7 @@
   /* ---------- touching the sand ---------- */
   const at = e => ({ x: e.clientX, y: e.clientY });
   cv.addEventListener('pointerdown', e => {
-    if (!inside || replay || recording || cur || shell) return; cv.setPointerCapture(e.pointerId); idle = 0; const p = at(e);
+    if (!inside || replay || recording || cur || shell || Beach.waving) return; cv.setPointerCapture(e.pointerId); idle = 0; const p = at(e);
     shell = Beach.shellAt(p.x, p.y); if (shell) return;
     if (p.y / Beach.size.H < Beach.front(p.x / Beach.size.W)) { say('That’s the sea. Write lower, on the sand.', 2500); return; }
     cur = [p]; strokes.push(cur); buttons(true); Beach.carve(p, p); Sound.sand(); say('');
@@ -112,8 +112,8 @@
   }
   const busy = () => recording || replay || Beach.waving;
   const write = () => { setMode('write'); say('Write with your finger. A name, a wish, a sorry.', 6000); };
-  function fly() { setMode('fly'); Kite.restart(); $('sky').focus(); say('Hold to pull, let go to turn. Cut the other kite. If your line glows red, ease off.', 7000); }
-  $('goWrite').onclick = write; $('goFly').onclick = fly; $('tag').onclick = fly;
+  function fly() { setMode('fly'); Kite.restart(); $('sky').focus(); say('Drag anywhere to fly. Saw across the other line to cut it.', 7000); }
+  $('goWrite').onclick = write; $('goFly').onclick = fly; 
   $('stand').onclick = () => { if (!busy()) setMode('view'); };
 
   function apply() {
@@ -146,7 +146,6 @@
       Pano.draw(dt, mode === 'fly'); surge = Math.max(0, Math.sin(t * .72)) * .12;
       if (mode === 'fly') { power = Kite.draw(dt); $('score').textContent = 'Kites cut: ' + Kite.cuts; }
     }
-    const tag = mode === 'view' && inside && $('panel').hidden && Pano.kidTag(); $('tag').hidden = !tag; if (tag) { $('tag').style.left = tag.x + 'px'; $('tag').style.top = tag.y + 'px'; }
     Sound.sea(t, surge, power); requestAnimationFrame(frame);
   }
   const q = new URLSearchParams(location.hash.slice(1)); note = q.has('m') ? decode(q.get('m')) : null;

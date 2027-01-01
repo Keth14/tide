@@ -9,7 +9,7 @@ const Beach = (() => {
     dawn: { sun: [1.15, .92, .78], amb: [.46, .47, .58], dir: [.55, .4, .5], sand: [.84, .70, .53], shallow: [.28, .68, .66], deep: [.04, .25, .39], sky: [1, .74, .68] },
     moon: { sun: [.48, .60, .90], amb: [.13, .17, .32], dir: [.45, .5, .45], sand: [.68, .64, .60], shallow: [.06, .24, .36], deep: [.01, .05, .13], sky: [.62, .72, 1] }
   };
-  let theme = 'sunset', W = 0, H = 0, GW = 2, GH = 2, cell = 1, height, wet, px, dirty = true, time = 0, level = .15, wave = null, shells = [], slump = 0;
+  let theme = 'sunset', W = 0, H = 0, GW = 2, GH = 2, cell = 1, height, wet, px, dirty = true, time = 0, level = .15, wave = null, shells = [], fade = null;
 
   const VS = 'attribute vec2 p; varying vec2 v; void main(){ v = vec2(p.x*.5+.5, .5-p.y*.5); gl_Position = vec4(p,0.,1.); }';
   const FS = `precision highp float;
@@ -123,28 +123,37 @@ const Beach = (() => {
 
   /* ---------- the sea ---------- */
   const ease = u => u * u * (3 - 2 * u);
-  // two surges: one that softens the writing, one that takes it
-  function send(done) { if (wave) return; wave = { t: 0, from: level, done, reach: [.66, 1.02], i: 0 }; }
+  // one wave, reaching about three quarters down the writing; the rest fades on its own
+  function send(done) {
+    if (wave || fade) return; let top = -1, bottom = -1;
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (height[y * GW + x] < -.3) { if (top < 0) top = y; bottom = y; break; }
+    const reach = top < 0 ? .7 : Math.min(.88, Math.max(.55, (top + (bottom - top) * .75) / GH));
+    wave = { t: 0, from: level, done, reach };
+  }
   function front(u) { return level + .022 * Math.sin(u * 7.3 + time * .9) + .012 * Math.sin(u * 17.1 - time * 1.7) + .006 * Math.sin(u * 41 + time * 2.3); }
   function step(dt) {
     time += dt; let surge = 0;
     const calm = .15 + .028 * Math.sin(time * .75);
     if (wave) {
-      wave.t += dt; const UP = 2.3, HOLD = .25, DOWN = 2.5, T = UP + HOLD + DOWN, r = wave.reach[wave.i], low = wave.i === wave.reach.length - 1 ? calm : .3, u = wave.t;
+      wave.t += dt; const UP = 2.5, HOLD = .3, DOWN = 2.8, r = wave.reach, u = wave.t;
       if (u < UP) { const k = u / UP; level = wave.from + (r - wave.from) * (1 - Math.pow(1 - k, 2.2)); surge = 1; }
       else if (u < UP + HOLD) { level = r; surge = .9; }
-      else if (u < T) { const k = ease((u - UP - HOLD) / DOWN); level = r + (low - r) * k; surge = .9 - .8 * k; }
-      else { level = low; wave.from = low; wave.t = 0; if (++wave.i >= wave.reach.length) { const d = wave.done; wave = null; slump = 1.6; if (d) d(); } }
+      else if (u < UP + HOLD + DOWN) { const k = ease((u - UP - HOLD) / DOWN); level = r + (calm - r) * k; surge = .9 - .8 * k; }
+      else { fade = { left: 6.5, done: wave.done }; wave = null; }
     } else level += (calm - level) * Math.min(1, dt * 2);
     // water wets the sand and slumps whatever was carved in it
-    let changed = false; const keep = Math.exp(-dt * 1.2), dry = dt * .07;
+    let changed = false; const keep = Math.exp(-dt * .9), dry = dt * .07;
     for (let x = 0; x < GW; x++) {
       const edge = Math.min(GH, Math.max(0, front(x / GW) * GH | 0));
       for (let y = 0; y < edge; y++) { const i = y * GW + x; wet[i] = 1; if (height[i] !== 0) { height[i] *= keep; if (height[i] < .02 && height[i] > -.02) height[i] = 0; } }
       for (let y = edge; y < GH; y++) { const i = y * GW + x; if (wet[i] > 0) { wet[i] = Math.max(0, wet[i] - dry); changed = true; } }
     }
-    // whatever the last surge only brushed settles flat as the water drains away
-    if (slump > 0) { slump -= dt; const k = Math.exp(-dt * 3); for (let i = 0, n = GW * GH; i < n; i++) if (wet[i] > .4 && height[i] !== 0) { height[i] *= k; if (slump <= 0 || (height[i] < .03 && height[i] > -.03)) height[i] = 0; } changed = true; }
+    // let the half-washed writing sit a moment, then melt slowly into the sand
+    if (fade) {
+      fade.left -= dt; changed = true;
+      if (fade.left <= 0) { height.fill(0); const d = fade.done; fade = null; if (d) d(); }
+      else if (fade.left < 5) { const k = 1 - Math.min(1, dt / fade.left); for (let i = 0, n = GW * GH; i < n; i++) if (height[i] !== 0) height[i] *= k; }
+    }
     return { surge, changed: changed || wave !== null };
   }
   let uploadAcc = 0;
@@ -191,6 +200,6 @@ const Beach = (() => {
   return {
     draw, carve, clear, send, shellAt, front, drawShells,
     moveShell(s, x, y) { s.u = Math.min(.97, Math.max(.03, x / W)); s.v = Math.min(.96, Math.max(.22, y / H)); },
-    theme(n) { theme = n; }, get themeName() { return theme; }, get waving() { return !!wave; }, get size() { fit(); return { W, H }; }, canvas: cv
+    theme(n) { theme = n; }, get themeName() { return theme; }, get waving() { return !!(wave || fade); }, get size() { fit(); return { W, H }; }, canvas: cv
   };
 })();

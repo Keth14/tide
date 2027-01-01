@@ -137,6 +137,8 @@ const Pano = (() => {
     const d = Math.min(devicePixelRatio || 1, 2); land.width = W * d; land.height = H * d; L.setTransform(d, 0, 0, d, 0, 0);
     scale = Math.min(devicePixelRatio || 1, 1.25); cv.width = Math.round(W * scale); cv.height = Math.round(H * scale);
     f = H / 2 / Math.tan((H > W ? 37 : 29) * Math.PI / 180);
+    // he stands just out of the first view, whatever the screen; only his kite peeks in
+    const half = Math.atan(W / 2 / f); KID.az = Math.min(1.15, Math.max(.62, half + .14)); KID.kite = Math.atan(W * .36 / f);
   }
   // world direction (x right, y up, z out to sea) to screen pixels
   function project(x, y, z) {
@@ -157,7 +159,7 @@ const Pano = (() => {
     if (name === 'evening' || name === 'morning') { x.globalAlpha = .55; const g = x.createLinearGradient(0, 0, c.width, 0); g.addColorStop(0, '#ffb45e'); g.addColorStop(.32, '#ffb45e00'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); }
     return tinted[name] = c;
   }
-  const KID = { az: .25, dist: 5.4, tall: 1.4 };
+  const KID = { az: .62, kite: .3, dist: 5.4, tall: 1.4 };
   const hasKid = () => scene.time !== 'night';
   let kidBox = null;
   function drawKid(flying) {
@@ -169,7 +171,7 @@ const Pano = (() => {
     L.drawImage(img, feet.x - w * .5, feet.y - h, w, h);
     kidBox = { x: feet.x - w, y: feet.y - h - 10, w: w * 2, h: h + 20, cx: feet.x, top: feet.y - h };
     // his kite
-    const k = inSky(KID.az - .17 + Math.sin(t * .5) * .035, (flying ? .3 : .34) + Math.sin(t * .8) * .025);
+    const k = inSky(KID.kite + Math.sin(t * .5) * .035, (flying ? .3 : .34) + Math.sin(t * .8) * .025);
     if (k) {
       const hx = feet.x - w * .5 + w * .86, hy = feet.y - h + h * .17, r = Math.max(13, f * .032), a = Math.sin(t * .9) * .22 + .15;
       L.strokeStyle = '#ffffff99'; L.lineWidth = 1; L.beginPath(); L.moveTo(hx, hy); L.quadraticCurveTo((hx + k.x) / 2 + 20, (hy + k.y) / 2 + 40, k.x, k.y); L.stroke();
@@ -216,9 +218,8 @@ const Pano = (() => {
     drag(dx) { wantYaw = null; yaw = Math.max(-.95, Math.min(.95, yaw - dx / f)); vel = -dx / f * 30; },
     still() { vel = 0; },
     turn(d) { wantYaw = Math.max(-.95, Math.min(.95, yaw + d)); },
-    fly(on) { wantPitch = on ? .22 : .1; vel = 0; if (on) wantYaw = 0; },
+    fly(on) { wantPitch = on ? .22 : .1; vel = 0; wantYaw = on ? Math.min(.95, KID.az - Math.atan(W * .3 / f)) : 0; },
     isKid(x, y) { return !!kidBox && x > kidBox.x && x < kidBox.x + kidBox.w && y > kidBox.y && y < kidBox.y + kidBox.h; },
-    isSand(x, y) { const h = H / 2 + f * Math.tan(pitch); return y > h + f * .22; },
-    kidTag() { return kidBox && kidBox.cx > 20 && kidBox.cx < W - 20 ? { x: Math.min(W - 78, kidBox.cx), y: kidBox.top - 8 } : null; }
+    isSand(x, y) { const h = H / 2 + f * Math.tan(pitch); return y > h + f * .22; }
   };
 })();

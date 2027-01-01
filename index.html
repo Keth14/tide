@@ -11,11 +11,11 @@
 <meta property="og:image" content="https://keth14.github.io/tide/cover.jpg">
 <meta name="theme-color" content="#0d2a3d">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <canvas id="pano" role="img" aria-label="You are standing on a beach looking out to the horizon. Swipe or use arrow keys to look around."></canvas>
-<canvas id="land" tabindex="0" aria-label="The beach. Tap the sand to write, tap the child to fly a kite."></canvas>
+<canvas id="land" tabindex="0" aria-label="The beach. Tap the sand to write, or use the buttons."></canvas>
 <canvas id="beach" hidden role="img" aria-label="A sandy beach seen from above, with the sea at the top. Draw on the sand with a finger."></canvas>
 <canvas id="shells" hidden></canvas>
 <canvas id="sky" role="img" aria-label="A kite flying over the sea. Hold to pull the string, release to let it out." tabindex="0" hidden></canvas>
@@ -38,7 +38,6 @@
     <div role="group" aria-label="Stars" data-key="stars" class="late"><button data-v="true">Stars</button><button data-v="false">No stars</button></div>
   </section>
   <p id="say" role="status" aria-live="polite"></p>
-  <button id="tag" hidden>fly with him</button>
   <span id="score" hidden></span>
   <nav id="home">
     <button id="goWrite" class="main">Write in the sand</button>
@@ -50,10 +49,10 @@
     <button id="clip" class="pill">Save clip</button>
   </nav>
 </div>
-<script src="sound.js?v=2"></script>
-<script src="pano.js?v=2"></script>
-<script src="beach.js?v=2"></script>
-<script src="kite.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="sound.js?v=3"></script>
+<script src="pano.js?v=3"></script>
+<script src="beach.js?v=3"></script>
+<script src="kite.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
