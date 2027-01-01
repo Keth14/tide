@@ -5,41 +5,55 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Tide</title>
-<meta name="description" content="Write in the sand and watch the sea take it. Or fly a patang over the beach.">
+<meta name="description" content="Stand on a beach: look out to the horizon, write in the sand, fly a patang beside a kid.">
 <meta property="og:title" content="Tide">
 <meta property="og:description" content="Write it in the sand. Let the sea have it.">
 <meta property="og:image" content="https://keth14.github.io/tide/cover.jpg">
 <meta name="theme-color" content="#0d2a3d">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<canvas id="beach" role="img" aria-label="A sandy beach seen from above, with the sea at the top. Draw on the sand with a finger."></canvas>
-<canvas id="shells"></canvas>
+<canvas id="pano" role="img" aria-label="You are standing on a beach looking out to the horizon. Swipe or use arrow keys to look around."></canvas>
+<canvas id="land" tabindex="0" aria-label="The beach. Tap the sand to write, tap the child to fly a kite."></canvas>
+<canvas id="beach" hidden role="img" aria-label="A sandy beach seen from above, with the sea at the top. Draw on the sand with a finger."></canvas>
+<canvas id="shells" hidden></canvas>
 <canvas id="sky" role="img" aria-label="A kite flying over the sea. Hold to pull the string, release to let it out." tabindex="0" hidden></canvas>
 <section id="welcome">
   <h1>Tide</h1>
-  <p id="lede">Write it in the sand.<br>Let the sea have it.</p>
-  <button id="enter" class="main">Step on the sand</button>
+  <p id="lede">Stand on the shore.<br>Write, fly, watch it go.</p>
+  <button id="enter" class="main">Walk to the beach</button>
   <a href="privacy.html">Privacy</a>
 </section>
 <div id="ui" hidden>
   <header>
-    <div class="seg" role="group" aria-label="What to do"><button id="mSand" aria-pressed="true">Sand</button><button id="mKite" aria-pressed="false">Patang</button></div>
-    <button id="theme" class="pill">Sunset</button>
+    <button id="stand" class="pill" hidden>Stand up</button>
+    <button id="sceneBtn" class="pill" aria-expanded="false" aria-controls="panel">Sky and time</button>
     <button id="mute" class="pill" aria-pressed="false">Sound on</button>
   </header>
+  <section id="panel" aria-label="Sky and time" hidden>
+    <div role="group" aria-label="Time of day" data-key="time"><button data-v="morning">Morning</button><button data-v="afternoon">Afternoon</button><button data-v="evening">Evening</button><button data-v="night">Night</button></div>
+    <div role="group" aria-label="Sky" data-key="cloudy"><button data-v="false">Clear sky</button><button data-v="true">Cloudy</button></div>
+    <div role="group" aria-label="Moon" data-key="full" class="late"><button data-v="true">Full moon</button><button data-v="false">Crescent</button></div>
+    <div role="group" aria-label="Stars" data-key="stars" class="late"><button data-v="true">Stars</button><button data-v="false">No stars</button></div>
+  </section>
   <p id="say" role="status" aria-live="polite"></p>
+  <button id="tag" hidden>fly with him</button>
   <span id="score" hidden></span>
-  <nav id="dock">
+  <nav id="home">
+    <button id="goWrite" class="main">Write in the sand</button>
+    <button id="goFly" class="main">Fly a kite</button>
+  </nav>
+  <nav id="dock" hidden>
     <button id="wave" class="main">Send the wave</button>
     <button id="share" class="pill">Send to a friend</button>
     <button id="clip" class="pill">Save clip</button>
   </nav>
 </div>
-<script src="sound.js?v=1"></script>
-<script src="beach.js?v=1"></script>
-<script src="kite.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="sound.js?v=2"></script>
+<script src="pano.js?v=2"></script>
+<script src="beach.js?v=2"></script>
+<script src="kite.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

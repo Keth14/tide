@@ -1,9 +1,8 @@
 'use strict';
-/* Patang over the sea. Pull and it darts where its nose points; let go and it drifts and turns. Cross a line and fight. */
+/* Patang over the sea, beside the kid. Pull and it darts where its nose points; let go and it drifts and turns. Cross a line and fight. */
 const Kite = (() => {
   const cv = document.getElementById('sky'), x = cv.getContext('2d');
-  let W = 0, H = 0, t = 0, held = 0, pulling = false, steer = 0, me, rivals, loose = [], cuts = 0, best = 0, theme = 'sunset', onSay = () => {}, sparks = [], flut = 0;
-  const SKY = { sunset: ['#243b78', '#b05f86', '#ff9e5e', '#ffd9a0', '#1d5568', '#0e2f42', '#2a1a22', '#c98a5c'], dawn: ['#6c93d6', '#b9b6e0', '#ffc2b0', '#ffe8cc', '#3f8a96', '#1e4f66', '#3b3038', '#dcb48a'], moon: ['#050a1f', '#0f1c44', '#263a6b', '#48598a', '#12304a', '#060f20', '#05070f', '#3d4258'] };
+  let W = 0, H = 0, t = 0, held = 0, pulling = false, steer = 0, me, rivals, loose = [], cuts = 0, best = 0, onSay = () => {}, sparks = [], flut = 0;
   const R = (a, b) => a + Math.random() * (b - a);
   const COLORS = [['#e8243c', '#ffd23f'], ['#1f9e89', '#f4f1e8'], ['#7b3fe4', '#ff8a3d'], ['#1463d9', '#ff4f8b'], ['#111418', '#35d07f'], ['#ff7a00', '#15326b']];
   const size = () => Math.max(26, Math.min(W, H) * .095);
@@ -66,24 +65,8 @@ const Kite = (() => {
     x.fillStyle = k.colors[1]; x.beginPath(); x.moveTo(0, S * .72); x.lineTo(S * .3, S * 1.16); x.lineTo(-S * .3, S * 1.16); x.closePath(); x.fill();
     x.restore();
   }
-  function scene() {
-    const c = SKY[theme], hz = H * .74;
-    let g = x.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, c[0]); g.addColorStop(.52, c[1]); g.addColorStop(.86, c[2]); g.addColorStop(1, c[3]); x.fillStyle = g; x.fillRect(0, 0, W, hz);
-    if (theme === 'moon') { x.fillStyle = '#fff'; for (let i = 0; i < 110; i++) { x.globalAlpha = .25 + .6 * ((i * 37 % 100) / 100) * (.7 + .3 * Math.sin(t * 2 + i)); x.fillRect((i * 97.3) % W, (i * 53.7) % (hz * .8), 1.4, 1.4); } x.globalAlpha = 1; }
-    const sx = W * .74, sy = theme === 'moon' ? H * .2 : hz - H * .045, sr = Math.min(W, H) * (theme === 'moon' ? .055 : .085);
-    g = x.createRadialGradient(sx, sy, sr * .5, sx, sy, sr * 5); g.addColorStop(0, theme === 'moon' ? '#dfe8ff55' : '#fff0c088'); g.addColorStop(1, '#ffffff00'); x.fillStyle = g; x.fillRect(0, 0, W, hz);
-    x.fillStyle = theme === 'moon' ? '#eef2ff' : '#fff1cc'; x.beginPath(); x.arc(sx, sy, sr, 0, 7); x.fill();
-    for (let i = 0; i < 5; i++) { const cx = ((i * 331 + t * (5 + i)) % (W + 300)) - 150, cy = H * (.16 + i * .105), w = 70 + i * 22; for (let j = 0; j < 6; j++) { const px = cx + (j - 2.5) * w * .32, py = cy + Math.sin(j * 2.1 + i) * 6, r = w * (.34 - Math.abs(j - 2.5) * .05); const cg = x.createRadialGradient(px, py, 0, px, py, r); cg.addColorStop(0, theme === 'moon' ? '#8ea0d01c' : '#ffd9c92e'); cg.addColorStop(1, '#ffffff00'); x.save(); x.translate(px, py); x.scale(1, .42); x.translate(-px, -py); x.fillStyle = cg; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); x.restore(); } }
-    g = x.createLinearGradient(0, hz, 0, H); g.addColorStop(0, c[4]); g.addColorStop(1, c[5]); x.fillStyle = g; x.fillRect(0, hz, W, H - hz);
-    for (let i = 0; i < 90; i++) { const d = (i % 30) / 30, y = hz + 3 + d * d * H * .16, spread = 10 + d * W * .22, px = sx + Math.sin(i * 12.9) * spread + Math.sin(t * 1.4 + i) * 4; x.globalAlpha = .18 + .35 * Math.max(0, Math.sin(t * 2.4 + i * 1.7)); x.fillStyle = theme === 'moon' ? '#cfdcff' : '#ffe6b0'; x.fillRect(px, y, 5 + d * 18, 1.5); } x.globalAlpha = 1;
-    // sand, foam and palms
-    const shore = i => H * .9 + Math.sin(i * .021 + t * .8) * 5 + Math.sin(i * .053 - t) * 2.5;
-    x.fillStyle = c[7]; x.beginPath(); x.moveTo(0, H); for (let i = 0; i <= W + 8; i += 8) x.lineTo(i, shore(i)); x.lineTo(W, H); x.fill();
-    x.strokeStyle = '#ffffffcc'; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= W + 8; i += 8) x[i ? 'lineTo' : 'moveTo'](i, shore(i) - 1); x.stroke();
-    for (const [px, h, lean] of [[W * .06, H * .25, 1], [W * .96, H * .18, -1]]) { const tx = px + lean * h * .25, ty = H - h; x.strokeStyle = c[6]; x.lineCap = 'round'; x.lineWidth = Math.max(6, h * .055); x.beginPath(); x.moveTo(px, H + 10); x.quadraticCurveTo(px, H - h * .6, tx, ty); x.stroke(); x.fillStyle = c[6]; for (let i = 0; i < 7; i++) { const a = -3.3 + i * .6 + Math.sin(t * .9 + i) * .05, L = h * .42, ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L * .62 + L * .3, mx = tx + Math.cos(a) * L * .55, my = ty + Math.sin(a) * L * .62 - L * .08; x.beginPath(); x.moveTo(tx, ty); x.quadraticCurveTo(mx, my - 9, ex, ey); x.quadraticCurveTo(mx, my + 12, tx, ty); x.fill(); } }
-  }
   function draw(dt) {
-    fit(); if (!W) return 0; const power = update(dt), S = size(); scene();
+    fit(); if (!W) return 0; const power = update(dt), S = size(); x.clearRect(0, 0, W, H);
     const string = (pts, col) => { x.strokeStyle = col; x.lineWidth = 1.2; x.beginPath(); pts.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p.x, p.y)); x.stroke(); };
     for (const r of rivals) string(line({ x: r.base, y: H + 30 }, r), '#ffffff77');
     if (!me.dead) string(line(hand(), me), !pulling ? '#fff9' : held > 2.2 ? (Math.sin(t * 30) > 0 ? '#ff5a4d' : '#ffb0a0') : '#ffe9a8');
@@ -103,5 +86,5 @@ const Kite = (() => {
   cv.addEventListener('pointerup', let_); cv.addEventListener('pointercancel', let_);
   const keys = (e, on) => { if (cv.hidden) return; if (e.code === 'Space' || e.key === 'ArrowUp') { if (on && me.dead) { spawnMe(); cuts = 0; rivals = [spawnRival(1)]; onSay(''); } pulling = on; e.preventDefault(); } if (e.key === 'ArrowLeft') steer = on ? -1.4 : 0; if (e.key === 'ArrowRight') steer = on ? 1.4 : 0; };
   addEventListener('keydown', e => keys(e, true)); addEventListener('keyup', e => keys(e, false));
-  return { draw, theme(n) { theme = n; }, onSay(f) { onSay = f; }, get cuts() { return cuts; }, get state() { return { me, rivals }; } };
+  return { draw, restart() { if (W) { reset(); cuts = 0; } }, onSay(f) { onSay = f; }, get cuts() { return cuts; }, get state() { return { me, rivals }; } };
 })();

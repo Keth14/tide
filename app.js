@@ -1,8 +1,8 @@
 'use strict';
-/* Writing, waves, notes for friends and clips. Nothing leaves the browser unless you share the link yourself. */
+/* Standing, writing, flying, notes for friends and clips. Nothing leaves the browser unless you share the link yourself. */
 (() => {
   const $ = id => document.getElementById(id), cv = $('beach');
-  let mode = 'sand', strokes = [], cur = null, shell = null, replay = null, inside = false, muted = false, sayT = 0, idle = 0, note = null, recording = false;
+  let mode = 'view', strokes = [], cur = null, shell = null, replay = null, inside = false, muted = false, sayT = 0, idle = 0, note = null, recording = false;
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem('tide-' + k); localStorage.setItem('tide-' + k, v); } catch (e) { return null; } };
   function say(t, ms = 4800) { const e = $('say'); e.textContent = t; clearTimeout(sayT); if (t && ms) sayT = setTimeout(() => { e.textContent = ''; }, ms); }
 
@@ -48,7 +48,7 @@
       replay = null; done();
     };
   }
-  const buttons = off => $('dock').classList.toggle('off', off);
+  const buttons = off => { $('dock').classList.toggle('off', off); $('stand').style.visibility = off ? 'hidden' : ''; };
   function watch() {
     buttons(true); say('Someone wrote this for you…', 0);
     play(place(note), () => { say(''); setTimeout(() => { say('And the tide comes in.'); Beach.send(() => { say('Gone. Now write one back.', 7000); strokes = []; buttons(false); note = null; history.replaceState(null, '', location.pathname); }); }, 2600); });
@@ -75,7 +75,7 @@
   $('wave').onclick = wash;
   $('share').onclick = async () => {
     const code = encode(strokes); if (!code) return say('Write something in the sand first.');
-    const url = location.origin + location.pathname + '#m=' + code + '&t=' + Beach.themeName;
+    const url = location.origin + location.pathname + '#m=' + code + '&t=' + Pano.scene.time;
     if (navigator.share) { try { await navigator.share({ title: 'I wrote you something in the sand', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(url); say('Link copied. Send it to them.'); } catch (e) { prompt('Copy this link', url); }
   };
@@ -102,31 +102,57 @@
     };
   }
 
-  /* ---------- sand or patang, time of day, sound ---------- */
+  /* ---------- standing, writing in the sand, flying ---------- */
+  const BEACH = { morning: 'dawn', afternoon: 'noon', evening: 'sunset', night: 'moon' };
   function setMode(m) {
-    mode = m; const kite = m === 'kite'; $('sky').hidden = !kite; cv.hidden = $('shells').hidden = kite; $('dock').hidden = kite; $('score').hidden = !kite;
-    $('mSand').setAttribute('aria-pressed', !kite); $('mKite').setAttribute('aria-pressed', kite);
-    if (kite) { say('Hold to pull, let go to turn. Cut their line. If yours glows red, ease off.', 6000); $('sky').focus(); } else say('');
+    mode = m; const write = m === 'write', fly = m === 'fly';
+    $('beach').hidden = $('shells').hidden = !write; $('pano').hidden = $('land').hidden = write; $('sky').hidden = !fly;
+    $('dock').hidden = !write; $('home').hidden = write; $('score').hidden = !fly; $('stand').hidden = m === 'view'; $('stand').textContent = fly ? 'Land the kite' : 'Stand up';
+    $('goWrite').hidden = fly; $('goFly').hidden = fly; $('sceneBtn').hidden = false; panel(false); Pano.fly(fly); say('');
   }
-  $('mSand').onclick = () => setMode('sand'); $('mKite').onclick = () => { if (!recording && !replay && !Beach.waving) setMode('kite'); };
-  const NAMES = ['sunset', 'dawn', 'moon'], LABEL = { sunset: 'Sunset', dawn: 'Dawn', moon: 'Moonlit' };
-  function setTheme(n) { Beach.theme(n); Kite.theme(n); $('theme').textContent = LABEL[n]; store('theme', n); }
-  $('theme').onclick = () => setTheme(NAMES[(NAMES.indexOf(Beach.themeName) + 1) % 3]);
+  const busy = () => recording || replay || Beach.waving;
+  const write = () => { setMode('write'); say('Write with your finger. A name, a wish, a sorry.', 6000); };
+  function fly() { setMode('fly'); Kite.restart(); $('sky').focus(); say('Hold to pull, let go to turn. Cut the other kite. If your line glows red, ease off.', 7000); }
+  $('goWrite').onclick = write; $('goFly').onclick = fly; $('tag').onclick = fly;
+  $('stand').onclick = () => { if (!busy()) setMode('view'); };
+
+  function apply() {
+    const s = Pano.scene; Beach.theme(BEACH[s.time]); store('scene', JSON.stringify(s));
+    document.querySelectorAll('#panel [data-key]').forEach(g => { g.hidden = g.classList.contains('late') && s.time !== 'night'; g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(s[g.dataset.key]) === b.dataset.v)); });
+  }
+  function panel(open) { $('panel').hidden = !open; $('sceneBtn').setAttribute('aria-expanded', open); if (open) say(''); }
+  $('sceneBtn').onclick = () => panel($('panel').hidden);
+  $('panel').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.parentElement.dataset.key; Pano.scene[k] = k === 'time' ? b.dataset.v : b.dataset.v === 'true'; apply(); };
   function setMute(v) { muted = v; Sound.mute(v); $('mute').textContent = v ? 'Sound off' : 'Sound on'; $('mute').setAttribute('aria-pressed', v); store('mute', v ? '1' : '0'); }
   $('mute').onclick = () => setMute(!muted);
+
+  // swipe to look around; a tap picks the kid or the sand
+  const land = $('land'); let drag = null;
+  land.addEventListener('pointerdown', e => { if (!inside) return; land.setPointerCapture(e.pointerId); Pano.still(); drag = { x: e.clientX, y: e.clientY, last: e.clientX, moved: 0 }; panel(false); });
+  land.addEventListener('pointermove', e => { if (!drag) return; drag.moved += Math.abs(e.clientX - drag.last); Pano.drag(e.clientX - drag.last); drag.last = e.clientX; });
+  land.addEventListener('pointerup', e => { if (drag && drag.moved < 10) { Pano.still(); if (Pano.isKid(e.clientX, e.clientY)) fly(); else if (Pano.isSand(e.clientX, e.clientY)) write(); } drag = null; });
+  land.addEventListener('pointercancel', () => { drag = null; });
+  addEventListener('keydown', e => { if (mode !== 'view' || !inside) return; if (e.key === 'ArrowLeft') Pano.turn(-.35); if (e.key === 'ArrowRight') Pano.turn(.35); if (e.key === 'Escape') panel(false); });
+
   Kite.onSay(t => say(t, t.startsWith('Yours') ? 0 : 2600));
-  $('enter').onclick = () => { Sound.start(); setMute(muted); inside = true; $('welcome').hidden = true; $('ui').hidden = false; if (note) watch(); else say('Write with your finger. A name, a wish, a sorry.', 7000); };
+  $('enter').onclick = () => { Sound.start(); setMute(muted); inside = true; $('welcome').hidden = true; $('ui').hidden = false; if (note) { setMode('write'); watch(); } else { say('Swipe to look around.', 5000); land.focus(); } };
 
   let last = performance.now(), t = 0;
   function frame(now) {
     const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; t += dt;
     let surge = 0, power = 0;
-    if (mode === 'sand') { if (replay) replay(dt); surge = Beach.draw(dt) || 0; if (recording) recording.frame(); }
-    else { power = Kite.draw(dt); $('score').textContent = 'Kites cut: ' + Kite.cuts; }
+    if (mode === 'write') { if (replay) replay(dt); surge = Beach.draw(dt) || 0; if (recording) recording.frame(); }
+    else {
+      Pano.draw(dt, mode === 'fly'); surge = Math.max(0, Math.sin(t * .72)) * .12;
+      if (mode === 'fly') { power = Kite.draw(dt); $('score').textContent = 'Kites cut: ' + Kite.cuts; }
+    }
+    const tag = mode === 'view' && inside && $('panel').hidden && Pano.kidTag(); $('tag').hidden = !tag; if (tag) { $('tag').style.left = tag.x + 'px'; $('tag').style.top = tag.y + 'px'; }
     Sound.sea(t, surge, power); requestAnimationFrame(frame);
   }
   const q = new URLSearchParams(location.hash.slice(1)); note = q.has('m') ? decode(q.get('m')) : null;
-  setTheme(NAMES.includes(q.get('t')) ? q.get('t') : NAMES.includes(store('theme')) ? store('theme') : 'sunset'); muted = store('mute') === '1';
+  try { const s = JSON.parse(store('scene')); if (s && ['morning', 'afternoon', 'evening', 'night'].includes(s.time)) Object.assign(Pano.scene, { time: s.time, cloudy: !!s.cloudy, full: s.full !== false, stars: s.stars !== false }); } catch (e) {}
+  if (['morning', 'afternoon', 'evening', 'night'].includes(q.get('t'))) Pano.scene.time = q.get('t');
+  apply(); muted = store('mute') === '1';
   if (note) { $('lede').innerHTML = 'Someone wrote you something.<br>Read it before the tide does.'; $('enter').textContent = 'Watch'; }
   addEventListener('hashchange', () => location.reload());
   requestAnimationFrame(frame);

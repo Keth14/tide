@@ -5,6 +5,7 @@ const Beach = (() => {
   const gl = cv.getContext('webgl', { antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   const THEMES = {
     sunset: { sun: [1.10, .87, .66], amb: [.46, .43, .50], dir: [-.55, .45, .45], sand: [.80, .66, .50], shallow: [.24, .64, .60], deep: [.06, .30, .39], sky: [1, .66, .50] },
+    noon: { sun: [1.12, 1.04, .92], amb: [.50, .52, .60], dir: [-.4, .35, .62], sand: [.88, .76, .57], shallow: [.20, .74, .70], deep: [.02, .34, .48], sky: [.75, .88, 1] },
     dawn: { sun: [1.15, .92, .78], amb: [.46, .47, .58], dir: [.55, .4, .5], sand: [.84, .70, .53], shallow: [.28, .68, .66], deep: [.04, .25, .39], sky: [1, .74, .68] },
     moon: { sun: [.48, .60, .90], amb: [.13, .17, .32], dir: [.45, .5, .45], sand: [.68, .64, .60], shallow: [.06, .24, .36], deep: [.01, .05, .13], sky: [.62, .72, 1] }
   };
@@ -190,6 +191,6 @@ const Beach = (() => {
   return {
     draw, carve, clear, send, shellAt, front, drawShells,
     moveShell(s, x, y) { s.u = Math.min(.97, Math.max(.03, x / W)); s.v = Math.min(.96, Math.max(.22, y / H)); },
-    theme(n) { theme = n; }, get themeName() { return theme; }, get waving() { return !!wave; }, get size() { return { W, H }; }, canvas: cv
+    theme(n) { theme = n; }, get themeName() { return theme; }, get waving() { return !!wave; }, get size() { fit(); return { W, H }; }, canvas: cv
   };
 })();
