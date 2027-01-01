@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Tide</title>
+<meta name="description" content="Write in the sand and watch the sea take it. Or fly a patang over the beach.">
+<meta property="og:title" content="Tide">
+<meta property="og:description" content="Write it in the sand. Let the sea have it.">
+<meta property="og:image" content="https://keth14.github.io/tide/cover.jpg">
+<meta name="theme-color" content="#0d2a3d">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="beach" role="img" aria-label="A sandy beach seen from above, with the sea at the top. Draw on the sand with a finger."></canvas>
+<canvas id="shells"></canvas>
+<canvas id="sky" role="img" aria-label="A kite flying over the sea. Hold to pull the string, release to let it out." tabindex="0" hidden></canvas>
+<section id="welcome">
+  <h1>Tide</h1>
+  <p id="lede">Write it in the sand.<br>Let the sea have it.</p>
+  <button id="enter" class="main">Step on the sand</button>
+  <a href="privacy.html">Privacy</a>
+</section>
+<div id="ui" hidden>
+  <header>
+    <div class="seg" role="group" aria-label="What to do"><button id="mSand" aria-pressed="true">Sand</button><button id="mKite" aria-pressed="false">Patang</button></div>
+    <button id="theme" class="pill">Sunset</button>
+    <button id="mute" class="pill" aria-pressed="false">Sound on</button>
+  </header>
+  <p id="say" role="status" aria-live="polite"></p>
+  <span id="score" hidden></span>
+  <nav id="dock">
+    <button id="wave" class="main">Send the wave</button>
+    <button id="share" class="pill">Send to a friend</button>
+    <button id="clip" class="pill">Save clip</button>
+  </nav>
+</div>
+<script src="sound.js?v=1"></script>
+<script src="beach.js?v=1"></script>
+<script src="kite.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
